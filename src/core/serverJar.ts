@@ -10,6 +10,7 @@ import { execa } from 'execa';
 import Handlebars from 'handlebars';
 import { getPaths } from '../utils/paths.js';
 import { logger } from '../utils/log.js';
+import { APIS } from '../utils/constants.js';
 import { downloadFile, calculateChecksum } from './downloads.js';
 import { prepareWorld } from './world.js';
 import type { LazyConfig, ServerType } from '../types/index.js';
@@ -17,14 +18,23 @@ import type { LazyConfig, ServerType } from '../types/index.js';
 interface ServerMetadata {
   type: ServerType;
   minecraftVersion: string;
-  forgeVersion?: string;
+  /** Loader build for Forge, Paper, and Fabric (empty for vanilla) */
+  loaderVersion?: string;
   sha1?: string;
   source: string;
   updatedAt: string;
 }
 
-const VERSION_MANIFEST_URL = 'https://launchermeta.mojang.com/mc/game/version_manifest_v2.json';
-const FORGE_PROMOTIONS_URL = 'https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json';
+const VERSION_MANIFEST_URL = APIS.VERSION_MANIFEST;
+const FORGE_PROMOTIONS_URL = APIS.FORGE_PROMOTIONS;
+
+/** Paper's CDN rejects generic HTTP clients, so identify ourselves explicitly. */
+const PAPER_HEADERS = {
+  'user-agent': 'LazyCraftLauncher/0.1.0 (+https://github.com/zaydiscold/LazyCraftLauncher)',
+};
+
+/** Matches Paper pre-release / release-candidate / snapshot version strings */
+const PAPER_PRERELEASE = /-(rc|pre|snapshot)/i;
 
 /**
  * Ensure the appropriate server jar and configuration exist
@@ -44,10 +54,23 @@ export async function setupServer(config: LazyConfig): Promise<void> {
   if (needsDownload) {
     logger.info(`Provisioning server files for ${config.serverType} ${config.minecraftVersion}`);
 
-    if (config.serverType === 'vanilla') {
-      nextMetadata = await provisionVanillaServer(config.minecraftVersion, serverJarPath);
-    } else {
-      nextMetadata = await provisionForgeServer(config, serverJarPath);
+    switch (config.serverType) {
+      case 'vanilla':
+        nextMetadata = await provisionVanillaServer(config.minecraftVersion, serverJarPath);
+        break;
+      case 'forge':
+        nextMetadata = await provisionForgeServer(config, serverJarPath);
+        break;
+      case 'paper':
+        nextMetadata = await provisionPaperServer(config.minecraftVersion, serverJarPath);
+        break;
+      case 'fabric':
+        nextMetadata = await provisionFabricServer(config.minecraftVersion, serverJarPath);
+        break;
+      default: {
+        const unsupported: never = config.serverType;
+        throw new Error(`Unsupported server type: ${String(unsupported)}`);
+      }
     }
 
     await saveMetadata(metadataPath, nextMetadata);
@@ -58,8 +81,8 @@ export async function setupServer(config: LazyConfig): Promise<void> {
 
   if (nextMetadata) {
     config.serverJarType = nextMetadata.type;
-    config.serverJarVersion = nextMetadata.type === 'forge'
-      ? `${nextMetadata.minecraftVersion}-${nextMetadata.forgeVersion}`
+    config.serverJarVersion = nextMetadata.loaderVersion
+      ? `${nextMetadata.minecraftVersion}-${nextMetadata.loaderVersion}`
       : nextMetadata.minecraftVersion;
   }
 
@@ -200,11 +223,143 @@ async function provisionForgeServer(
   return {
     type: 'forge',
     minecraftVersion: forgeBuild.mcVersion,
-    forgeVersion: forgeBuild.forgeVersion,
+    loaderVersion: forgeBuild.forgeVersion,
     sha1,
     source: serverJarUrl,
     updatedAt: new Date().toISOString(),
   };
+}
+
+/**
+ * Download Paper server jar via the PaperMC v2 API
+ */
+async function provisionPaperServer(
+  desiredVersion: string,
+  destination: string
+): Promise<ServerMetadata> {
+  const targetVersion = desiredVersion === 'latest'
+    ? await resolveLatestPaperVersion()
+    : desiredVersion;
+
+  const build = await fetchJSON<PaperBuild>(
+    `${APIS.PAPER_API}/versions/${targetVersion}/builds/latest`,
+    PAPER_HEADERS
+  );
+
+  // Fill exposes several artifacts per build; "server:default" is the runnable jar.
+  const download = build.downloads['server:default'];
+  if (!download) {
+    throw new Error(`Paper build ${build.id} for ${targetVersion} has no server download`);
+  }
+
+  logger.info(`Selected Paper ${targetVersion} build ${build.id} (${build.channel})`);
+
+  await downloadFile(download.url, destination, {
+    checksum: download.checksums.sha256,
+    checksumType: 'sha256',
+    headers: PAPER_HEADERS,
+    onProgress: percent => {
+      const pct = Math.round(percent * 100);
+      process.stdout.write(`\rDownloading Paper ${targetVersion} build ${build.id}: ${pct}%`);
+    },
+  });
+  process.stdout.write('\n');
+
+  const sha1 = await calculateChecksum(destination, 'sha1');
+
+  return {
+    type: 'paper',
+    minecraftVersion: targetVersion,
+    loaderVersion: String(build.id),
+    sha1,
+    source: download.url,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * Resolve the newest stable Paper version.
+ *
+ * Fill groups versions by release family (newest family first), and each family
+ * lists its versions newest-first including pre-releases we do not want.
+ */
+async function resolveLatestPaperVersion(): Promise<string> {
+  const project = await fetchJSON<PaperProject>(APIS.PAPER_API, PAPER_HEADERS);
+
+  for (const family of Object.values(project.versions)) {
+    const stable = family.find(version => !PAPER_PRERELEASE.test(version));
+    if (stable) {
+      return stable;
+    }
+  }
+
+  throw new Error('Unable to determine latest stable Paper version');
+}
+
+/**
+ * Download the Fabric server launcher.
+ *
+ * The launcher is a thin bootstrap: on first start it fetches the matching
+ * vanilla server jar and the loader libraries itself, so nothing else to do here.
+ */
+async function provisionFabricServer(
+  desiredVersion: string,
+  destination: string
+): Promise<ServerMetadata> {
+  const [games, loaders, installers] = await Promise.all([
+    fetchJSON<FabricVersion[]>(`${APIS.FABRIC_META}/game`),
+    fetchJSON<FabricVersion[]>(`${APIS.FABRIC_META}/loader`),
+    fetchJSON<FabricVersion[]>(`${APIS.FABRIC_META}/installer`),
+  ]);
+
+  const targetVersion = desiredVersion === 'latest'
+    ? games.find(entry => entry.stable)?.version
+    : desiredVersion;
+
+  if (!targetVersion) {
+    throw new Error('Unable to determine latest stable Minecraft version for Fabric');
+  }
+
+  if (!games.some(entry => entry.version === targetVersion)) {
+    throw new Error(`Fabric does not support Minecraft ${targetVersion}`);
+  }
+
+  const loaderVersion = pickStableVersion(loaders);
+  if (!loaderVersion) {
+    throw new Error('Unable to determine Fabric loader version');
+  }
+
+  const installerVersion = pickStableVersion(installers);
+  if (!installerVersion) {
+    throw new Error('Unable to determine Fabric installer version');
+  }
+
+  const downloadUrl =
+    `${APIS.FABRIC_META}/loader/${targetVersion}/${loaderVersion}/${installerVersion}/server/jar`;
+
+  await downloadFile(downloadUrl, destination, {
+    onProgress: percent => {
+      const pct = Math.round(percent * 100);
+      process.stdout.write(`\rDownloading Fabric ${targetVersion} (loader ${loaderVersion}): ${pct}%`);
+    },
+  });
+  process.stdout.write('\n');
+
+  const sha1 = await calculateChecksum(destination, 'sha1');
+
+  return {
+    type: 'fabric',
+    minecraftVersion: targetVersion,
+    loaderVersion,
+    sha1,
+    source: downloadUrl,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+/** Prefer the newest stable entry, falling back to the newest of any kind */
+function pickStableVersion(entries: FabricVersion[]): string | undefined {
+  return (entries.find(entry => entry.stable) ?? entries[0])?.version;
 }
 
 async function findForgeServerJar(directory: string, versionFragment: string): Promise<string | null> {
@@ -398,8 +553,8 @@ function compareSemanticVersions(a: string, b: string): number {
   return 0;
 }
 
-async function fetchJSON<T>(url: string): Promise<T> {
-  return await got(url, { timeout: { request: 15000 } }).json<T>();
+async function fetchJSON<T>(url: string, headers: Record<string, string> = {}): Promise<T> {
+  return await got(url, { timeout: { request: 15000 }, headers }).json<T>();
 }
 
 interface VersionManifest {
@@ -431,4 +586,24 @@ interface ForgePromotions {
 interface ForgeBuild {
   mcVersion: string;
   forgeVersion: string;
+}
+
+interface PaperProject {
+  /** Release family (e.g. "1.21") to its versions, newest first */
+  versions: Record<string, string[]>;
+}
+
+interface PaperBuild {
+  id: number;
+  channel: string;
+  downloads: Record<string, {
+    name: string;
+    checksums: { sha256: string };
+    url: string;
+  } | undefined>;
+}
+
+interface FabricVersion {
+  version: string;
+  stable: boolean;
 }

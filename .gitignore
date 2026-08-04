@@ -3,5 +3,22 @@ dist/
 *.log
 .DS_Store
 coverage/
+
+# Runtime artifacts created by the launcher
+logs/
+temp/
 backups/
+jre/
 .jre/
+world/
+world-pre-restore-*/
+server.jar
+server.properties
+eula.txt
+ops.json
+whitelist.json
+banned-players.json
+banned-ips.json
+usercache.json
+.lazycraft.yml
+.server-metadata.json

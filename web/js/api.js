@@ -4,7 +4,10 @@
  */
 
 const API = {
-    BASE_URL: 'http://localhost:8765',
+    // Relative, so requests stay same-origin whether the UI was opened on
+    // 127.0.0.1 or localhost. An absolute host would be cross-origin for one
+    // of them, and the API intentionally sends no CORS headers.
+    BASE_URL: '',
 
     /**
      * Get current server status
@@ -106,6 +109,41 @@ const API = {
             return await response.json();
         } catch (error) {
             console.error('Error creating backup:', error);
+            throw error;
+        }
+    },
+
+    /**
+     * List available backups
+     */
+    async listBackups() {
+        try {
+            const response = await fetch(`${this.BASE_URL}/backups`);
+            if (!response.ok) throw new Error('Failed to list backups');
+            return await response.json();
+        } catch (error) {
+            console.error('Error listing backups:', error);
+            return null;
+        }
+    },
+
+    /**
+     * Restore a backup by filename (server must be stopped)
+     */
+    async restoreBackup(filename) {
+        try {
+            const response = await fetch(`${this.BASE_URL}/action/restore`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ filename })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Failed to restore backup');
+            return result;
+        } catch (error) {
+            console.error('Error restoring backup:', error);
             throw error;
         }
     },

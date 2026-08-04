@@ -40,14 +40,20 @@ const App = {
     },
 
     showScreen(screenId) {
-        // Hide all screens
+        // Hide all screens. Both classes matter: `hidden` controls display,
+        // `active` drives the fade/slide transition.
         document.querySelectorAll('.screen').forEach(screen => {
             screen.classList.remove('active');
+            screen.classList.add('hidden');
         });
 
         // Show target screen
         const targetScreen = document.getElementById(screenId);
         if (targetScreen) {
+            targetScreen.classList.remove('hidden');
+            // Force a reflow so the transition runs from the hidden state
+            // instead of being collapsed into the same frame.
+            void targetScreen.offsetWidth;
             targetScreen.classList.add('active');
             this.currentScreen = screenId;
         }
