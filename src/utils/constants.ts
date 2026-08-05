@@ -73,6 +73,10 @@ export const APIS = {
   FORGE_PROMOTIONS: 'https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json',
   /** Forge Maven repository */
   FORGE_MAVEN: 'https://maven.minecraftforge.net/net/minecraftforge/forge',
+  /** PaperMC Fill v3 API (api.papermc.io/v2 was sunset at the end of 2025) */
+  PAPER_API: 'https://fill.papermc.io/v3/projects/paper',
+  /** Fabric metadata API */
+  FABRIC_META: 'https://meta.fabricmc.net/v2/versions',
   /** Adoptium JRE API */
   ADOPTIUM_API: 'https://api.adoptium.net/v3',
   /** Public IP detection services (with fallbacks) */

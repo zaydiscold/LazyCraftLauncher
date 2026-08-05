@@ -14,21 +14,26 @@ const Wizard = {
             title: 'Choose Server Type',
             render: () => `
                 <p class="text-gray-300 mb-8 text-lg pixel-text-small">What type of server do you want to run?</p>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="option-card" data-value="vanilla">
                         <div class="text-4xl mb-4">⛏️</div>
                         <h4>Vanilla</h4>
                         <p>Pure Minecraft experience</p>
+                    </div>
+                    <div class="option-card" data-value="paper">
+                        <div class="text-4xl mb-4">📜</div>
+                        <h4>Paper</h4>
+                        <p>Performance optimized, supports plugins</p>
                     </div>
                     <div class="option-card" data-value="forge">
                         <div class="text-4xl mb-4">🔧</div>
                         <h4>Forge</h4>
                         <p>Mods and customization</p>
                     </div>
-                    <div class="option-card" data-value="paper">
-                        <div class="text-4xl mb-4">📜</div>
-                        <h4>Paper</h4>
-                        <p>Performance optimized</p>
+                    <div class="option-card" data-value="fabric">
+                        <div class="text-4xl mb-4">🧵</div>
+                        <h4>Fabric</h4>
+                        <p>Lightweight modern modding</p>
                     </div>
                 </div>
             `,

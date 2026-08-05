@@ -167,6 +167,7 @@ The web UI provides a nostalgic Minecraft-themed interface accessible via browse
 web/
 ├── index.html           # Main HTML structure
 ├── css/
+│   ├── utilities.css    # Local utility layer (loaded first)
 │   └── style.css        # Minecraft-themed stylesheet
 └── js/
     ├── api.js           # API client wrapper
@@ -481,7 +482,20 @@ Downloads and manages Minecraft server JARs for different server types.
 4. Downloads required libraries
 5. Creates forge server launcher
 
-**Paper/Fabric**: Planned implementations
+**Paper Server**:
+1. Resolves the newest stable version from the PaperMC Fill v3 API
+2. Requests the latest build for that version
+3. Downloads the `server:default` artifact, verified by SHA-256
+
+Note: Paper's CDN rejects generic HTTP clients, so requests send an explicit
+`user-agent`. The older `api.papermc.io/v2` API was sunset at the end of 2025.
+
+**Fabric Server**:
+1. Resolves the newest stable game, loader, and installer versions from the Fabric meta API
+2. Downloads the thin server launcher, which fetches the loader and vanilla jar on first start
+
+Selecting an unsupported server type raises an explicit error rather than falling
+through to another provisioner.
 
 ---
 
@@ -549,6 +563,20 @@ Restarts the server (202 Accepted, async)
 
 **POST /action/backup**
 Creates immediate backup (202 Accepted, async)
+
+**GET /backups**
+Lists available backups (filename, path, size, creation time)
+
+**POST /action/restore**
+Restores a backup by filename:
+```json
+{
+  "filename": "20260101-1200.zip"
+}
+```
+Returns 409 if the server is still running, since replacing region files under a
+live server corrupts the world. The filename is resolved against the known backup
+list, so it cannot escape the backups directory.
 
 **POST /command**
 Sends console command to server:

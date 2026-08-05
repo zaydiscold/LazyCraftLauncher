@@ -8,12 +8,12 @@ import fastifyStatic from '@fastify/static';
 import { loadConfig, saveConfig, validateConfig } from './config.js';
 import { getServerStatus } from './status.js';
 import { startServer, stopServer, restartServer, isServerRunning, sendCommand } from './run.js';
-import { createBackup } from './backup.js';
+import { createBackup, listBackups, restoreBackup } from './backup.js';
 import { detectSystem } from './detect.js';
 import { loadNetworkInfo } from './network.js';
 import { logger } from '../utils/log.js';
 import { LIMITS } from '../utils/constants.js';
-import type { APIResponse, ActionResult, ServerStatus, LazyConfig, SystemInfo } from '../types/index.js';
+import type { APIResponse, ActionResult, ServerStatus, LazyConfig, SystemInfo, BackupInfo } from '../types/index.js';
 import { getPaths } from '../utils/paths.js';
 import fs from 'fs-extra';
 import path from 'path';
@@ -178,6 +178,69 @@ export async function startAPI(): Promise<void> {
       status: 'pending',
       message: 'Backup initiated',
     } as ActionResult;
+  });
+
+  fastify.get('/backups', async (_request, reply) => {
+    try {
+      return {
+        success: true,
+        data: await listBackups(),
+      } as APIResponse<BackupInfo[]>;
+    } catch (error) {
+      logger.error('API /backups error:', error);
+      reply.code(500);
+      return {
+        success: false,
+        error: String(error),
+      } as APIResponse<BackupInfo[]>;
+    }
+  });
+
+  fastify.post<{ Body: { filename: string } }>('/action/restore', async (request, reply) => {
+    try {
+      const { filename } = request.body ?? {};
+      if (!filename) {
+        reply.code(400);
+        return { success: false, error: 'filename is required' } as APIResponse<{ restored: string }>;
+      }
+
+      // Restoring while the server holds the world open would corrupt region files.
+      if (isServerRunning()) {
+        reply.code(409);
+        return {
+          success: false,
+          error: 'Stop the server before restoring a backup',
+        } as APIResponse<{ restored: string }>;
+      }
+
+      // Resolve against the known backup list so a crafted filename cannot
+      // escape the backups directory.
+      const backup = (await listBackups()).find(entry => entry.filename === filename);
+      if (!backup) {
+        reply.code(404);
+        return { success: false, error: 'Backup not found' } as APIResponse<{ restored: string }>;
+      }
+
+      const config = await loadConfig();
+      if (!config) {
+        reply.code(400);
+        return { success: false, error: 'No configuration found' } as APIResponse<{ restored: string }>;
+      }
+
+      await restoreBackup(backup.path, config.worldPath);
+
+      return {
+        success: true,
+        data: { restored: backup.filename },
+      } as APIResponse<{ restored: string }>;
+    } catch (error) {
+      logger.error('API /action/restore error:', error);
+      reply.code(500);
+      return {
+        success: false,
+        error: String(error),
+      } as APIResponse<{ restored: string }>;
+    }
   });
 
   fastify.post<{ Body: { command: string } }>('/command', async (request, reply) => {

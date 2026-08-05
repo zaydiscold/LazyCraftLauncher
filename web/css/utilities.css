@@ -1,0 +1,258 @@
+/* =========================================
+   LAZYCRAFT - Local utility layer
+
+   Replaces the Tailwind browser CDN build. Only the utilities actually used
+   by index.html and the js/ templates are defined here, so the UI works
+   offline and without a runtime CSS compiler.
+
+   Loaded BEFORE style.css so the hand-written component styles still win.
+   ========================================= */
+
+:root {
+    --mc-grass: #7cb342;
+    --mc-dirt: #8d6e63;
+    --mc-stone: #757575;
+    --mc-coal: #212121;
+    --mc-diamond: #00bcd4;
+    --mc-redstone: #d32f2f;
+    --mc-emerald: #00c853;
+    --mc-gold: #ffb300;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-900: #111827;
+}
+
+/* ---------- Layout ---------- */
+.container { width: 100%; margin-inline: auto; padding-inline: 1rem; }
+.relative { position: relative; }
+.absolute { position: absolute; }
+.fixed { position: fixed; }
+.inset-0 { inset: 0; }
+.block { display: block; }
+.inline-block { display: inline-block; }
+.hidden { display: none; }
+.flex { display: flex; }
+.grid { display: grid; }
+.flex-col { flex-direction: column; }
+.flex-1 { flex: 1 1 0%; }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.gap-2 { gap: 0.5rem; }
+.gap-4 { gap: 1rem; }
+.gap-6 { gap: 1.5rem; }
+.z-10 { z-index: 10; }
+.z-50 { z-index: 50; }
+.order-1 { order: 1; }
+.order-2 { order: 2; }
+
+/* ---------- Sizing ---------- */
+.w-4 { width: 1rem; }
+.w-full { width: 100%; }
+.h-3 { height: 0.75rem; }
+.h-4 { height: 1rem; }
+.h-56 { height: 14rem; }
+.h-full { height: 100%; }
+.min-h-64 { min-height: 16rem; }
+.min-h-screen { min-height: 100vh; }
+.max-h-48 { max-height: 12rem; }
+.max-w-6xl { max-width: 72rem; }
+.max-w-7xl { max-width: 80rem; }
+.mx-auto { margin-inline: auto; }
+
+/* ---------- Spacing ---------- */
+.p-3 { padding: 0.75rem; }
+.p-4 { padding: 1rem; }
+.p-6 { padding: 1.5rem; }
+.p-8 { padding: 2rem; }
+.px-3 { padding-inline: 0.75rem; }
+.px-4 { padding-inline: 1rem; }
+.px-6 { padding-inline: 1.5rem; }
+.py-1 { padding-block: 0.25rem; }
+.py-2 { padding-block: 0.5rem; }
+.py-3 { padding-block: 0.75rem; }
+.py-8 { padding-block: 2rem; }
+.mb-1 { margin-bottom: 0.25rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.mb-3 { margin-bottom: 0.75rem; }
+.mb-4 { margin-bottom: 1rem; }
+.mb-6 { margin-bottom: 1.5rem; }
+.mb-8 { margin-bottom: 2rem; }
+.mb-12 { margin-bottom: 3rem; }
+.mt-1 { margin-top: 0.25rem; }
+.mt-4 { margin-top: 1rem; }
+.mt-8 { margin-top: 2rem; }
+
+/* Tailwind's space-* utilities indent every child after the first */
+.space-x-2 > * + * { margin-left: 0.5rem; }
+.space-y-2 > * + * { margin-top: 0.5rem; }
+.space-y-3 > * + * { margin-top: 0.75rem; }
+.space-y-4 > * + * { margin-top: 1rem; }
+.space-y-6 > * + * { margin-top: 1.5rem; }
+.space-y-8 > * + * { margin-top: 2rem; }
+
+/* ---------- Typography ---------- */
+.text-xs { font-size: 0.75rem; line-height: 1rem; }
+.text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+.text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+.text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+.text-2xl { font-size: 1.5rem; line-height: 2rem; }
+.text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+.text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+.text-5xl { font-size: 3rem; line-height: 1; }
+.text-6xl { font-size: 3.75rem; line-height: 1; }
+.text-center { text-align: center; }
+.font-bold { font-weight: 700; }
+.font-black { font-weight: 900; }
+.font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.italic { font-style: italic; }
+
+.text-white { color: #fff; }
+.text-transparent { color: transparent; }
+.text-gray-300 { color: var(--gray-300); }
+.text-gray-400 { color: var(--gray-400); }
+.text-gray-500 { color: var(--gray-500); }
+.text-mc-grass { color: var(--mc-grass); }
+.text-mc-diamond { color: var(--mc-diamond); }
+.text-mc-emerald { color: var(--mc-emerald); }
+.text-mc-gold { color: var(--mc-gold); }
+
+/* ---------- Backgrounds & gradients ---------- */
+.bg-mc-grass { background-color: var(--mc-grass); }
+.bg-mc-diamond { background-color: var(--mc-diamond); }
+.bg-mc-emerald { background-color: var(--mc-emerald); }
+.bg-mc-coal\/30 { background-color: rgba(33, 33, 33, 0.3); }
+.bg-mc-coal\/50 { background-color: rgba(33, 33, 33, 0.5); }
+.bg-white\/20 { background-color: rgba(255, 255, 255, 0.2); }
+
+.bg-gradient-to-r { background-image: linear-gradient(to right, var(--tw-from), var(--tw-via, var(--tw-to)), var(--tw-to)); }
+.bg-gradient-to-br { background-image: linear-gradient(to bottom right, var(--tw-from), var(--tw-via, var(--tw-to)), var(--tw-to)); }
+.from-mc-coal { --tw-from: var(--mc-coal); }
+.from-mc-grass { --tw-from: var(--mc-grass); }
+.from-mc-diamond { --tw-from: var(--mc-diamond); }
+.from-mc-grass\/20 { --tw-from: rgba(124, 179, 66, 0.2); }
+.via-gray-900 { --tw-via: var(--gray-900); }
+.via-mc-emerald { --tw-via: var(--mc-emerald); }
+.to-mc-dirt { --tw-to: var(--mc-dirt); }
+.to-mc-grass { --tw-to: var(--mc-grass); }
+.to-mc-diamond { --tw-to: var(--mc-diamond); }
+.to-mc-emerald { --tw-to: var(--mc-emerald); }
+.to-mc-emerald\/20 { --tw-to: rgba(0, 200, 83, 0.2); }
+.bg-clip-text { -webkit-background-clip: text; background-clip: text; }
+
+/* ---------- Borders ---------- */
+.border { border-width: 1px; border-style: solid; }
+.border-2 { border-width: 2px; border-style: solid; }
+.border-4 { border-width: 4px; border-style: solid; }
+.border-mc-grass\/50 { border-color: rgba(124, 179, 66, 0.5); }
+.border-mc-stone\/30 { border-color: rgba(117, 117, 117, 0.3); }
+.border-mc-stone\/50 { border-color: rgba(117, 117, 117, 0.5); }
+.border-mc-gold\/30 { border-color: rgba(255, 179, 0, 0.3); }
+.rounded-sm { border-radius: 0.125rem; }
+.rounded-lg { border-radius: 0.5rem; }
+.rounded-xl { border-radius: 0.75rem; }
+.rounded-2xl { border-radius: 1rem; }
+.rounded-3xl { border-radius: 1.5rem; }
+.rounded-full { border-radius: 9999px; }
+
+/* ---------- Effects ---------- */
+.shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); }
+.drop-shadow-lg { filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.04)) drop-shadow(0 4px 3px rgba(0, 0, 0, 0.1)); }
+.opacity-20 { opacity: 0.2; }
+.opacity-30 { opacity: 0.3; }
+.blur-2xl { filter: blur(40px); }
+.blur-3xl { filter: blur(64px); }
+.backdrop-blur-xl { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+.overflow-hidden { overflow: hidden; }
+.overflow-x-hidden { overflow-x: hidden; }
+.overflow-y-auto { overflow-y: auto; }
+.pointer-events-none { pointer-events: none; }
+.cursor-pointer { cursor: pointer; }
+.transform { transform: translate(0, 0); }
+.scale-150 { transform: scale(1.5); }
+.transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+.transition-colors { transition-property: color, background-color, border-color; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+.duration-300 { transition-duration: 300ms; }
+.duration-500 { transition-duration: 500ms; }
+.ease-out { transition-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+
+/* ---------- Interactive states ---------- */
+.hover\:scale-105:hover { transform: scale(1.05); }
+.hover\:bg-mc-coal\/70:hover { background-color: rgba(33, 33, 33, 0.7); }
+.hover\:border-mc-grass\/50:hover { border-color: rgba(124, 179, 66, 0.5); }
+.hover\:border-mc-diamond\/50:hover { border-color: rgba(0, 188, 212, 0.5); }
+.hover\:border-mc-emerald\/50:hover { border-color: rgba(0, 200, 83, 0.5); }
+.focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
+.focus\:border-mc-grass:focus { border-color: var(--mc-grass); }
+.disabled\:opacity-50:disabled { opacity: 0.5; }
+.group:hover .group-hover\:text-mc-grass { color: var(--mc-grass); }
+.group:hover .group-hover\:text-mc-emerald { color: var(--mc-emerald); }
+
+/* ---------- Animations (previously declared in the Tailwind config) ---------- */
+@keyframes lc-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+@keyframes lc-glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(124, 179, 66, 0.5); }
+    50% { box-shadow: 0 0 40px rgba(124, 179, 66, 0.8); }
+}
+@keyframes lc-slide-up {
+    0% { transform: translateY(30px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes lc-slide-down {
+    0% { transform: translateY(-30px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes lc-fade-in {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+@keyframes lc-bounce-subtle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+@keyframes lc-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+@keyframes lc-bounce {
+    0%, 100% { transform: translateY(-25%); animation-timing-function: cubic-bezier(0.8, 0, 1, 1); }
+    50% { transform: none; animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+}
+
+.animate-glow { animation: lc-glow 2s ease-in-out infinite; }
+.animate-slide-up { animation: lc-slide-up 0.5s ease-out; }
+.animate-slide-down { animation: lc-slide-down 0.5s ease-out; }
+.animate-fade-in { animation: lc-fade-in 0.6s ease-out; }
+.animate-bounce-subtle { animation: lc-bounce-subtle 2s ease-in-out infinite; }
+.animate-pulse { animation: lc-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+.animate-bounce { animation: lc-bounce 1s infinite; }
+
+/* ---------- Responsive ---------- */
+@media (min-width: 640px) {
+    .sm\:flex-row { flex-direction: row; }
+    .sm\:order-1 { order: 1; }
+    .sm\:order-2 { order: 2; }
+}
+
+@media (min-width: 768px) {
+    .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .md\:p-12 { padding: 3rem; }
+    .md\:text-base { font-size: 1rem; line-height: 1.5rem; }
+    .md\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .md\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    .md\:text-5xl { font-size: 3rem; line-height: 1; }
+    .md\:text-6xl { font-size: 3.75rem; line-height: 1; }
+    .md\:text-7xl { font-size: 4.5rem; line-height: 1; }
+    .md\:text-8xl { font-size: 6rem; line-height: 1; }
+}
+
+@media (min-width: 1024px) {
+    .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lg\:col-span-2 { grid-column: span 2 / span 2; }
+}

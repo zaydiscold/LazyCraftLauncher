@@ -31,7 +31,7 @@ body {
    ========================================= */
 
 .pixel-text {
-    font-family: 'Press Start 2P', cursive;
+    font-family: 'Press Start 2P', ui-monospace, 'Courier New', monospace;
     letter-spacing: 2px;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: none;
@@ -250,7 +250,7 @@ body {
 .btn-danger,
 .btn-warning,
 .btn-info {
-    font-family: 'Press Start 2P', cursive;
+    font-family: 'Press Start 2P', ui-monospace, 'Courier New', monospace;
     font-size: 0.7rem;
     padding: 1rem 2rem;
     border: 3px solid;
@@ -393,7 +393,7 @@ body {
    ========================================= */
 
 .status-badge {
-    font-family: 'Press Start 2P', cursive;
+    font-family: 'Press Start 2P', ui-monospace, 'Courier New', monospace;
     font-size: 0.65rem;
     position: relative;
     animation: pixelPulse 2s ease-in-out infinite;
@@ -523,7 +523,7 @@ input[type="checkbox"] {
 }
 
 .option-card h4 {
-    font-family: 'Press Start 2P', cursive;
+    font-family: 'Press Start 2P', ui-monospace, 'Courier New', monospace;
     font-size: 0.75rem;
     color: #ffb300;
     margin-bottom: 0.75rem;
